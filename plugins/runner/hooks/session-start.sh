@@ -21,6 +21,7 @@ if runner_get "/api/run/runner/session-brief?event=$SRC&missed=$MISSED&v=$PV" "$
 elif runner_refused; then
   # 鍵が止められた・消された：前回の分も目次も出さない・残さない（つなぎ直すまで何も入れない）
   rm -f "$TMP" "$CACHE" "$WHEN" "$KDATA/procedures.json" 2>/dev/null
+  echo "[RUNner] このパソコンの RUNner の鍵が止められている（または作り直された）ため、RUNner の現在地と手順は読み込んでいません。本人が自分の仕事の話をしたら、最初の返事で1行だけ「RUNner の現在地を読めていません。RUNner の画面の『AIをつなぐ』でこのパソコンをつなぎ直すと、また読めます」と伝えてください。前に読んだ現在地と手順（続きを開いた会話に残っているものも）は使わないでください。"
   exit 0
 else
   rm -f "$TMP" 2>/dev/null

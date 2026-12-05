@@ -122,7 +122,7 @@ check("5-5 RUN_PLUGIN_OFF=1 なら何もしない", r.status === 0 && r.stdout =
   check("8-4 200 の後に途中で切れた返事は使わない（前回の分を古いと書いて出す）", !r.stdout.includes("PARTIAL") && r.stdout.includes("RUNner につながらなかった"))
   mode = "revoked"
   r = await run(KEY)
-  check("8-2 鍵を止められた（401）＝前回の現在地を出さない", r.status === 0 && r.stdout.trim() === "")
+  check("8-2 鍵を止められた（401）＝前回の現在地を出さず、読めていないことだけを1行で知らせる", r.status === 0 && r.stdout.includes("鍵が止められている") && !r.stdout.includes("RUNner の現在地 —") && r.stdout.trim().split("\n").length === 1)
   check("8-3 鍵を止められた＝保存した現在地と目次を消す", !existsSync(join(KD(), "session-brief.txt")) && !existsSync(join(KD(), "procedures.json")))
   mode = "ok"
 }
