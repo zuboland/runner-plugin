@@ -1,0 +1,20 @@
+{
+  "description": "RUNner：会話の始まりに現在地を、依頼が手順に当たったときにその手順を、会話に入れる",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"", "timeout": 15 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/user-prompt.sh\"", "timeout": 12 }
+        ]
+      }
+    ]
+  }
+}
