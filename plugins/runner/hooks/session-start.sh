@@ -18,6 +18,10 @@ if runner_get "/api/run/runner/session-brief?event=$SRC&missed=$MISSED&v=$PV" "$
   mv -f "$TMP" "$CACHE" 2>/dev/null || { cp -f "$TMP" "$CACHE"; rm -f "$TMP"; }
   date '+%Y-%m-%d %H:%M' > "$WHEN" 2>/dev/null
   echo 0 > "$MISS" 2>/dev/null
+elif runner_refused; then
+  # 鍵が止められた・消された：前回の分も目次も出さない・残さない（つなぎ直すまで何も入れない）
+  rm -f "$TMP" "$CACHE" "$WHEN" "$KDATA/procedures.json" 2>/dev/null
+  exit 0
 else
   rm -f "$TMP" 2>/dev/null
   echo $((MISSED + 1)) > "$MISS" 2>/dev/null

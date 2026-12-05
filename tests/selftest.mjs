@@ -22,6 +22,8 @@ let mode = "ok"; const seen = []
 const srv = createServer((req, res) => {
   seen.push({ url: req.url, auth: req.headers.authorization || "" })
   if (mode === "down") { res.writeHead(503); res.end(); return }
+  if (mode === "revoked") { res.writeHead(401); res.end(); return }
+  if (mode === "cut") { res.writeHead(200, { "content-type": "text/plain", "content-length": "100" }); res.write("PARTIAL"); setTimeout(() => res.destroy(), 50); return }
   if (req.headers.authorization !== `Bearer ${KEY}`) { res.writeHead(401); res.end(); return }
   const u = new URL(req.url, "http://x")
   if (u.pathname === "/api/run/runner/procedures") {
@@ -106,6 +108,22 @@ check("5-5 RUN_PLUGIN_OFF=1 なら何もしない", r.status === 0 && r.stdout =
   mode = "down"
   r = await run("run_OTHERKEY_9999999999abcdefXYZ")
   check("7-2 別の鍵（別のアカウント）では、前の鍵の現在地を出さない", r.status === 0 && !r.stdout.includes("試験のゴール"))
+  mode = "ok"
+}
+
+// 8 版・鍵を止められたとき
+{
+  mode = "ok"
+  await run(KEY)
+  const pv = JSON.parse(readFileSync(join(dirname(HOOK), "..", ".claude-plugin", "plugin.json"), "utf8")).version
+  check(`8-1 名乗る版は plugin.json の版（${pv}）`, new RegExp(`[?&]v=${pv.replace(/\./g, "\\.")}(&|$)`).test(lastBrief().url))
+  mode = "cut"
+  r = await run(KEY)
+  check("8-4 200 の後に途中で切れた返事は使わない（前回の分を古いと書いて出す）", !r.stdout.includes("PARTIAL") && r.stdout.includes("RUNner につながらなかった"))
+  mode = "revoked"
+  r = await run(KEY)
+  check("8-2 鍵を止められた（401）＝前回の現在地を出さない", r.status === 0 && r.stdout.trim() === "")
+  check("8-3 鍵を止められた＝保存した現在地と目次を消す", !existsSync(join(KD(), "session-brief.txt")) && !existsSync(join(KD(), "procedures.json")))
   mode = "ok"
 }
 

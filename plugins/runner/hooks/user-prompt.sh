@@ -17,6 +17,8 @@ for ID in $IDS; do
   if runner_get "/api/run/runner/procedures?id=$ID" "$T" 4; then
     cat "$T"; echo
     echo "$ID" >> "$SEEN"
+  elif [ "$HTTP" = "401" ] || [ "$HTTP" = "403" ]; then
+    rm -f "$T" "$KDATA/procedures.json" 2>/dev/null; exit 0   # 鍵が止められた＝目次も消す（404 はその手順だけ消えた＝目次は残す）
   fi
   rm -f "$T" 2>/dev/null
 done
