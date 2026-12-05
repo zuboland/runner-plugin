@@ -1,6 +1,6 @@
 {
   "name": "runner",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "UNIHUB RUNner の現在地（ゴール・状況・確認待ち）を会話の始まりに、本人のルールや組織の手順の型を依頼に当たったときに、Claude Code の会話へ自動で読み込みます。依頼の文は RUNner に送りません。",
   "author": {
     "name": "ZUBOLAND, Inc.",

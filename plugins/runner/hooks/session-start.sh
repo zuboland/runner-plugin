@@ -9,6 +9,11 @@ IN="$(cat 2>/dev/null | head -c 20000)"
 SRC="$(json_word source)"
 case "$SRC" in startup|resume|clear|compact) ;; *) SRC=startup ;; esac
 runner_key || exit 0   # 鍵の形でなければ何もしない（RUNner をつないでいない PC）
+# 本人の頼みで止めてある（user-prompt.sh が DATA/paused を置く）＝読み込まない。AI が聞かれたら戻し方を言えるように1行だけ
+if [ -f "$DATA/paused" ]; then
+  echo "[RUNner] 本人の頼みで、RUNner の現在地と手順の読み込みを止めてあります（この会話には入っていません）。本人が自分の仕事の話をしたら、最初の返事で1行だけ「RUNner の読み込みは止めてあります（戻すときは『RUNner の読み込みを戻して』）」と伝えてください（止めたのに気づかないままにしない）。"
+  exit 0
+fi
 CACHE="$KDATA/session-brief.txt"; WHEN="$KDATA/session-brief.when"; MISS="$KDATA/session-brief.missed"
 
 MISSED="$(cat "$MISS" 2>/dev/null | tr -cd '0-9')"; MISSED="${MISSED:-0}"
