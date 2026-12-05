@@ -1,0 +1,2 @@
+# 利用者の PC（Windows で core.autocrlf=true）でも、bash と node のスクリプトの改行を LF のまま取り込ませる（CRLF だと bash が動かない）
+* text=auto eol=lf
